@@ -1,13 +1,26 @@
 import Part from "./Part";
-
+//   const parts = [
+//     {
+//       name: 'Fundamentals of React',
+//       exercises: 10
+//     },
+//     {
+//       name: 'Using props to pass data',
+//       exercises: 7
+//     },
+//     {
+//       name: 'State of a component',
+//       exercises: 14
+//     }
+//   ]
 const Content = (props) => {
-    return (
-        <div>
-            <Part pt={props.pt1} ex={props.ex1} />
-            <Part pt={props.pt2} ex={props.ex2} />
-            <Part pt={props.pt3} ex={props.ex3} />
-        </div>
-    )
-}
+  return (
+    <div>
+      {props.parts.map((part) => (
+        <Part pt={part.name} ex={part.exercises} />
+      ))}
+    </div>
+  );
+};
 
 export default Content;
