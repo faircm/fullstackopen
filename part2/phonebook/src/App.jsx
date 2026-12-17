@@ -1,18 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import Phonebook from "./components/Phonebook";
 import Filter from "./components/Filter";
+import personService from "./services/persons";
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: "Arto Hellas", number: "111-222-3333" },
-  ]);
+  const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [filter, setFilter] = useState("");
 
-  const addItem = (event) => {
+  useEffect(() => {
+    personService.getAll().then((res) => {
+      setPersons(res.data);
+    });
+  }, []);
+
+  const addPerson = (event) => {
     event.preventDefault();
-    const newPerson = {
+    const personObject = {
       name: newName,
       number: newNumber,
     };
@@ -25,10 +31,12 @@ const App = () => {
     } else if (persons.find((person) => person.number == newNumber)) {
       alert(`Entry with number ${newNumber} already exists in phonebook`);
     } else {
-      setPersons(persons.concat(newPerson));
+      personService.create(personObject).then((res) => {
+        setPersons(persons.concat(res.data));
+        setNewName("");
+        setNewNumber("");
+      });
     }
-    setNewName("");
-    setNewNumber("");
   };
 
   const handleNameChange = (event) => {
@@ -46,7 +54,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
-      <form onSubmit={addItem}>
+      <form onSubmit={addPerson}>
         <div>
           name: <input value={newName} onChange={handleNameChange} />
         </div>
