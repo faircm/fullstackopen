@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
 import Phonebook from "./components/Phonebook";
 import Filter from "./components/Filter";
 import personService from "./services/persons";
+import Notification from "./components/Notification";
 
 const App = () => {
   const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [filter, setFilter] = useState("");
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
 
   useEffect(() => {
     personService.getAll().then((res) => {
@@ -22,20 +24,61 @@ const App = () => {
       name: newName,
       number: newNumber,
     };
-    if (
-      persons.find(
-        (person) => person.name.toLowerCase() == newName.toLowerCase(),
-      )
-    ) {
-      alert(`Entry with name ${newName} already exists in phonebook`);
-    } else if (persons.find((person) => person.number == newNumber)) {
-      alert(`Entry with number ${newNumber} already exists in phonebook`);
-    } else {
-      personService.create(personObject).then((res) => {
+    personService
+      .create(personObject, persons)
+      .then((res) => {
         setPersons(persons.concat(res.data));
         setNewName("");
         setNewNumber("");
+        setSuccessMessage(`${personObject.name} added`);
+        setTimeout(() => {
+          setSuccessMessage(null);
+        }, 4000);
+      })
+      .catch((error) => {
+        setErrorMessage(error.message);
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 4000);
       });
+  };
+
+  const deletePerson = (event) => {
+    event.preventDefault();
+    const deleteId = event.target.value;
+    const foundPerson = persons.find((person) => person.id == deleteId);
+    if (foundPerson) {
+      let confirm = window.confirm(
+        `Delete ${foundPerson.name} from phonebook?`,
+      );
+      if (confirm) {
+        personService
+          .remove(deleteId, persons)
+          .then((res) => {
+            if (res.status == 200) {
+              const updatedPersons = persons.filter(
+                (person) => person.id !== deleteId,
+              );
+              setPersons(updatedPersons);
+              setSuccessMessage(`${foundPerson.name} deleted`);
+              setTimeout(() => {
+                setSuccessMessage(null);
+              }, 4000);
+            } else {
+              return new Error(res.statusText);
+            }
+          })
+          .catch((error) => {
+            setErrorMessage(error.message);
+            setTimeout(() => {
+              setErrorMessage(null);
+            }, 4000);
+          });
+      } else {
+        return;
+      }
+    } else {
+      return;
     }
   };
 
@@ -54,6 +97,8 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={errorMessage} type={"error"} />
+      <Notification message={successMessage} type={"success"} />
       <form onSubmit={addPerson}>
         <div>
           name: <input value={newName} onChange={handleNameChange} />
@@ -71,7 +116,7 @@ const App = () => {
       <br />
       <h2>Entries</h2>
       <ul>
-        <Phonebook persons={persons} filter={filter} />
+        <Phonebook persons={persons} filter={filter} delete={deletePerson} />
       </ul>
     </div>
   );

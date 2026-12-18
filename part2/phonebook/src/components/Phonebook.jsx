@@ -7,7 +7,10 @@ const Phonebook = (props) => {
     )
     .map((person) => (
       <li key={person.name}>
-        <Entry name={person.name} number={person.number} />
+        <Entry name={person.name} number={person.number} />{" "}
+        <button onClick={props.delete} value={person.id}>
+          delete
+        </button>
       </li>
     ));
 };

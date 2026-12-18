@@ -19,11 +19,6 @@
       "name": "Mary Poppendieck",
       "number": "39-23-6423122",
       "id": "4"
-    },
-    {
-      "name": "Tester",
-      "number": "333-444-5555",
-      "id": "WYuj6bN_oSY"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
